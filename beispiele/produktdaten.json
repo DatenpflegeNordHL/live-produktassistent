@@ -1,0 +1,67 @@
+{
+  "_hinweis": "Testdaten: Produktdaten für den Demo-Modus. Produkte, Preise und Quellen sind erfunden; example.com ist eine reservierte Beispiel-Domain. Eigene Produkte lassen sich hier eintragen. Ein Preis erscheint nur, wenn seine quelle_url unter quellen steht.",
+  "produkte": [
+    {
+      "marke": "Nordlicht",
+      "modell": "AirCrisp XL",
+      "variante": "",
+      "bezeichnung": "AirCrisp XL",
+      "merkmale": [
+        "6,2 L",
+        "Heißluft-Technologie",
+        "8 Programme",
+        "spülmaschinenfester Korb"
+      ],
+      "preis": {
+        "betrag": 129.99,
+        "waehrung": "EUR",
+        "art": "uvp",
+        "quelle_url": "https://example.com/nordlicht/aircrisp-xl"
+      },
+      "quellen": [
+        "https://example.com/nordlicht/aircrisp-xl",
+        "https://example.com/handel/aircrisp-xl"
+      ]
+    },
+    {
+      "marke": "Fjordton",
+      "modell": "Welle 2",
+      "variante": "",
+      "bezeichnung": "Welle 2",
+      "merkmale": [
+        "Bluetooth 5.3",
+        "Geräuschunterdrückung",
+        "40 h Akku"
+      ],
+      "preis": {
+        "betrag": 79.0,
+        "waehrung": "EUR",
+        "art": "haendlerpreis",
+        "quelle_url": "https://example.com/handel/fjordton-welle-2"
+      },
+      "quellen": [
+        "https://example.com/handel/fjordton-welle-2"
+      ]
+    },
+    {
+      "marke": "Küstenglut",
+      "modell": "Thermobecher",
+      "variante": "450 ml",
+      "bezeichnung": "Thermobecher",
+      "merkmale": [
+        "Edelstahl",
+        "450 ml",
+        "auslaufsicher"
+      ],
+      "preis": {
+        "betrag": 24.9,
+        "waehrung": "EUR",
+        "art": "uvp",
+        "quelle_url": "https://example.com/forum/beitrag-123"
+      },
+      "quellen": [
+        "https://example.com/kuestenglut/thermobecher"
+      ]
+    }
+  ]
+}

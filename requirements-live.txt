@@ -1,0 +1,4 @@
+# Nur für die Claude-Erkennung (--erkennung claude). Der Demo-Modus und die Tests brauchen kein Paket.
+# Feste Version: gegen sie wurden die verwendeten Parameter beim Bau geprüft. Ein echter
+# API-Aufruf mit dieser Version hat noch nicht stattgefunden.
+anthropic==2.16.0

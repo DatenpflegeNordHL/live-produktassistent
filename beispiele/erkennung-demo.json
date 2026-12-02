@@ -1,0 +1,66 @@
+{
+  "_hinweis": "Testdaten für den Demo-Modus: Erkennungsergebnisse je Beispielbild. Produkte sind erfunden. Von Hand geschrieben, keine aufgezeichneten Modellantworten.",
+  "erkennung": {
+    "01-heissluftfritteuse.png": {
+      "marke": "Nordlicht",
+      "modell": "AirCrisp XL",
+      "variante": "",
+      "merkmale_sichtbar": [
+        "Heißluftfritteuse",
+        "6,2 L"
+      ],
+      "sicherheit": "hoch",
+      "hinweis": ""
+    },
+    "02-heissluftfritteuse-nah.png": {
+      "marke": "Nordlicht",
+      "modell": "AirCrisp XL",
+      "variante": "",
+      "merkmale_sichtbar": [
+        "Heißluftfritteuse",
+        "6,2 L"
+      ],
+      "sicherheit": "hoch",
+      "hinweis": ""
+    },
+    "03-kopfhoerer.png": {
+      "marke": "Fjordton",
+      "modell": "Welle 2",
+      "variante": "",
+      "merkmale_sichtbar": [
+        "Bluetooth-Kopfhörer"
+      ],
+      "sicherheit": "hoch",
+      "hinweis": ""
+    },
+    "04-unklar.png": {
+      "marke": "",
+      "modell": "Serie 3",
+      "variante": "",
+      "merkmale_sichtbar": [],
+      "sicherheit": "niedrig",
+      "hinweis": "Aufdruck unscharf, Marke nicht lesbar"
+    },
+    "05-thermobecher.png": {
+      "marke": "Küstenglut",
+      "modell": "Thermobecher",
+      "variante": "450 ml",
+      "merkmale_sichtbar": [
+        "Edelstahl",
+        "450 ml"
+      ],
+      "sicherheit": "hoch",
+      "hinweis": ""
+    },
+    "06-heissluftfritteuse-wieder.png": {
+      "marke": "NORDLICHT",
+      "modell": "Air-Crisp XL",
+      "variante": "",
+      "merkmale_sichtbar": [
+        "Heißluftfritteuse"
+      ],
+      "sicherheit": "hoch",
+      "hinweis": ""
+    }
+  }
+}
