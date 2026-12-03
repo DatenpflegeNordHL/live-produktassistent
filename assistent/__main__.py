@@ -4,6 +4,7 @@ import argparse
 import math
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path
 
@@ -126,6 +127,10 @@ def main(argv=None, produktdaten=None):
                    help=f"nur mit --erkennung claude: höchstens so viele bezahlte Erkennungen je Lauf "
                         f"(Vorgabe {MAX_ERKENNUNGEN}); darüber startet keine")
     a = p.parse_args(argv)
+    # Die Konsole zeigt Marke, Modell und Hinweis roh. Ein ungepaartes Surrogat darin (halbes Emoji
+    # aus einer Modellantwort) erscheint als \ud83d, statt den Lauf mit UnicodeEncodeError zu beenden.
+    if hasattr(sys.stdout, "reconfigure"):  # nicht jeder Ersatzstrom (StringIO) kann das
+        sys.stdout.reconfigure(errors="backslashreplace")
 
     if a.erkennung == "claude":
         lade_schluessel()

@@ -84,7 +84,7 @@ Alles liegt in `assistent/` und kommt im Demo-Modus mit der Standardbibliothek a
 | höchstens 150 Zeichen | Merkmale fallen von hinten weg; reicht das nicht, wird der Name gekürzt, ohne ein Zeichen (Emoji, Flagge, Akzent) zu zerteilen; `pruefe()` verweigert alles darüber, auch der Chat selbst |
 | keine erfundenen Preise | Preis nur aus dem Preisfeld mit Betrag, Währung EUR, Preisart und angegebener Quelle; preisähnlicher Text in Marke, Bezeichnung oder Merkmalen („nur 99,99 €“, „UVP 120“) fällt weg |
 | keine doppelten Nachrichten | Schlüssel aus Marke, Modell und Variante; Schreibweisen wie „Air-Crisp“ und „AirCrisp“ gelten als gleich; gilt auch über einen Neustart |
-| uneindeutige Produkte | alles außer Sicherheit „hoch“ mit Marke und Modell gilt als unsicher und wird nie automatisch gesendet |
+| uneindeutige Produkte | alles außer Sicherheit „hoch“ mit Marke und Modell gilt als unsicher und wird nie automatisch gesendet, ebenso ein Produkt mit einem unvollständigen Emoji in Marke, Modell oder Variante |
 | Protokoll | eine JSON-Zeile je Artikel, auch bei Fehlern: Erkennung, Produktdaten mit Quellen, Text, Status, Dauer je Schritt; wird nie geleert |
 | korrigieren oder überspringen | Abfrage in der Konsole; nach einer Korrektur werden Produktdaten und Dublettenschutz neu geprüft, der Stand davor bleibt im Protokoll |
 | Befehle im Text | ein Schrägstrich am Wortanfang wird entfernt, damit kein zweiter Chat-Befehl entsteht |

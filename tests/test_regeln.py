@@ -1027,5 +1027,109 @@ class DemoLauf(unittest.TestCase):
         self.assertNotIn("€", zeilen[2])  # Thermobecher: Preisquelle nicht belegt
 
 
+S = "\ud83d"  # ungepaartes Surrogat, die erste Hälfte eines Emoji, so wie es eine Antwort liefern kann
+
+
+class Surrogate(unittest.TestCase):
+    """Ein ungepaartes Surrogat in Marke, Modell oder Hinweis bricht den Lauf nicht ab. In Marke, Modell
+    oder Variante macht es das Produkt unsicher: im Text würde es zum Leerzeichen („49 ,99“)."""
+
+    PRODUKTE: ClassVar[list] = [
+        dict(NORDLICHT, hinweis=f"Logo{S}"),  # nur im Hinweis: bleibt sicher
+        {"marke": f"Fjord{S}ton", "modell": "Welle 2", "variante": "", "sicherheit": "hoch",
+         "hinweis": f"Logo halb{S}"},
+        dict(FJORDTON, hinweis=""),
+    ]
+
+    def starte(self, ordner):
+        """Ein Lauf über das CLI mit drei Bildern; die Konsole ist ein strikter UTF-8-Strom wie ein Terminal."""
+        bilder = Path(ordner) / "bilder"
+        bilder.mkdir(exist_ok=True)
+        for name in ("01-heissluftfritteuse.png", "03-kopfhoerer.png", "05-thermobecher.png"):
+            shutil.copy(BEISPIELE / "bilder" / name, bilder / name)
+        folge = iter(self.PRODUKTE)
+
+        class FolgeKI:
+            def __init__(self, *_):
+                pass
+
+            def erkenne(self, bild):
+                return dict(next(folge))
+
+        konsole = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        with mock.patch("assistent.__main__.DemoErkennung", FolgeKI), mock.patch.object(sys, "stdout", konsole):
+            main([str(bilder), "--auto", "--ausgabe", str(Path(ordner) / "aus")])
+        konsole.flush()
+        return konsole.buffer.getvalue().decode("utf-8")
+
+    def test_lauf_und_neustart_brechen_nicht_ab(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            konsole = self.starte(ordner)
+            protokoll = ProtokollDatei(Path(ordner) / "aus").eintraege()
+            # Mit --auto: das zweite Bild wird nicht gesendet, der Lauf geht zum dritten weiter.
+            self.assertEqual([e["status"] for e in protokoll], ["gesendet", "unsicher", "gesendet"])
+            self.assertIn("Logo halb\\ud83d", konsole)  # Grund bei UNSICHER, roh angezeigt
+            # Die Protokollzeile ist lesbar und ergibt zurückgelesen dasselbe Produkt.
+            self.assertEqual(protokoll[1]["erkennung"], self.PRODUKTE[1])
+            self.assertEqual(protokoll[1]["grund"], f"Logo halb{S}")
+            konsole = self.starte(ordner)  # Neustart im selben Ausgabeordner
+            protokoll = ProtokollDatei(Path(ordner) / "aus").eintraege()
+            self.assertEqual([e["status"] for e in protokoll][3:], ["dublette", "unsicher", "dublette"])
+            chat = (Path(ordner) / "aus" / "chat.txt").read_text(encoding="utf-8").splitlines()
+            beispiel = (BEISPIELE / "ausgabe" / "chat.txt").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(chat, beispiel[:2])
+
+    def test_preisfaelle_und_zerrissene_marke_werden_nicht_gesendet(self):
+        faelle = [dict(PRODUKT, modell=f"Pro 49{S},99"), dict(PRODUKT, modell=f"Pro 49,{S}99"),
+                  dict(PRODUKT, modell=f"Pro 49{S}.99"), dict(PRODUKT, modell=f"Pro 1.299{S},00"),
+                  dict(PRODUKT, marke=f"Fjord{S}ton"), dict(PRODUKT, variante=f"schwarz{S}"),
+                  dict(PRODUKT, marke=S),
+                  # auch die tiefe Hälfte und die Grenzen des Bereichs
+                  dict(PRODUKT, modell="Pro 49\ude00,99"), dict(PRODUKT, marke="Fjord\udfffton"),
+                  dict(PRODUKT, modell="Pro 49\ud800,99")]
+        for produkt in faelle:
+            with self.subTest(produkt):
+                self.assertTrue(ist_unsicher(produkt))
+                eintraege, chat, protokoll, _ = lauf([produkt, NORDLICHT])
+                self.assertEqual([e["status"] for e in eintraege], ["unsicher", "gesendet"])
+                self.assertEqual(len(chat), 1)
+                self.assertTrue(chat[0].startswith("/announce NORDLICHT"))
+                self.assertEqual(protokoll[0]["erkennung"], produkt)
+
+    def test_vollstaendiges_emoji_wie_bisher(self):
+        emoji = dict(PRODUKT, marke="Beispiel\U0001f600marke")
+        self.assertFalse(ist_unsicher(emoji))
+        eintraege, chat, _, _ = lauf([emoji])
+        self.assertEqual(eintraege[0]["status"], "gesendet")
+        erwartet = "/announce BEISPIEL\U0001f600MARKE Luftkocher XL – 7,3 L, Umluft-Technik. Original-UVP: 149,99 €"
+        self.assertEqual(chat, [erwartet])
+        im_modell = dict(PRODUKT, modell="Luftkocher \U0001f600")
+        self.assertFalse(ist_unsicher(im_modell))
+        eintraege, chat, _, _ = lauf([im_modell])
+        self.assertEqual(eintraege[0]["status"], "gesendet")
+        self.assertTrue(chat[0].startswith("/announce BEISPIELMARKE Luftkocher \U0001f600"), chat)
+
+    def test_grenze_unten_d7ff_ist_kein_surrogat(self):
+        produkt = dict(PRODUKT, modell="Luftkocher \ud7ff XL")
+        self.assertFalse(ist_unsicher(produkt))
+        eintraege, _, _, _ = lauf([produkt])
+        self.assertEqual(eintraege[0]["status"], "gesendet")
+
+    def test_grenze_oben_e000_ist_kein_surrogat(self):
+        produkt = dict(PRODUKT, modell="Luftkocher \ue000 XL")
+        self.assertFalse(ist_unsicher(produkt))
+        eintraege, _, _, _ = lauf([produkt])
+        self.assertEqual(eintraege[0]["status"], "gesendet")
+
+    def test_nach_korrektur_wird_gesendet(self):
+        antworten = iter([("korrigieren", {"marke": "Fjordton", "modell": "Welle 2", "variante": ""}),
+                          ("senden", None)])
+        eintraege, chat, protokoll, _ = lauf([dict(FJORDTON, marke=f"Fjord{S}ton")], lambda p, t: next(antworten))
+        self.assertEqual(eintraege[0]["status"], "gesendet")
+        self.assertTrue(chat[0].startswith("/announce FJORDTON Welle 2"), chat)
+        self.assertEqual(protokoll[0]["vor_korrektur"]["erkennung"]["marke"], f"Fjord{S}ton")
+        self.assertIsNone(protokoll[0]["vor_korrektur"]["text"])  # vor der Korrektur unsicher, kein Text
+
+
 if __name__ == "__main__":
     unittest.main()

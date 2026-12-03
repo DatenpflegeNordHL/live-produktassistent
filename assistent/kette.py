@@ -42,6 +42,10 @@ def ist_unsicher(produkt):
     """Unsicher ist alles, was nicht ausdrücklich sicher ist."""
     if produkt.get("sicherheit") != "hoch":
         return True
+    # Ein ungepaartes Surrogat (halbes Emoji) zeigt eine beschädigte Antwort. Im Text würde es zum
+    # Leerzeichen, und aus „49\ud83d,99“ würde ein ungeprüftes „49 ,99“ oder aus einer Marke zwei Wörter.
+    if any(0xD800 <= ord(z) <= 0xDFFF for f in ("marke", "modell", "variante") for z in str(produkt.get(f) or "")):
+        return True
     return any(_norm(produkt.get(f)) in PLATZHALTER for f in ("marke", "modell"))
 
 

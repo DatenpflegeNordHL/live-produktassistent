@@ -18,7 +18,10 @@ def haenge_an(datei, zeile):
         if f.seek(0, 2) > 0:
             f.seek(-1, 2)
             ohne_ende = f.read(1) != b"\n"
-    with datei.open("a", encoding="utf-8") as f:
+    # Ein ungepaartes Surrogat (halbes Emoji, etwa aus einer Modellantwort) ist in UTF-8 nicht
+    # darstellbar. Es wird als \ud83d geschrieben; im JSON ist das eine Escape-Folge, die Python beim
+    # Zurücklesen wieder zu diesem Zeichen macht. Der Chat-Text enthält keine Surrogate (saeubere).
+    with datei.open("a", encoding="utf-8", errors="backslashreplace") as f:
         f.write(("\n" if ohne_ende else "") + zeile + "\n")
 
 
